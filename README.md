@@ -1,0 +1,2 @@
+This is a simple website for HCMUS' class 23KTPM1's Web Application Development in-class assignment that I wasted nearly an hour thinking it was supposed to be both ssr and csr.
+We only needed to do csr, that why the functions (mostly) don't work.

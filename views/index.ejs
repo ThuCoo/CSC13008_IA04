@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title><%= title%></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script>
+          let data_list;
+
+            function addUser() {
+                const firstName = document.getElementById('FirstName').value
+                const lastName = document.getElementById('LastName').value
+                const email = document.getElementById('Email').value
+
+                if (!firstName || !lastName || !email) {
+                    alert('Please fill out all fields.');
+                    return false;
+                }
+                
+                const name = firstName + ' ' + lastName;
+
+                fetch(`/api/data_list`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email
+                    })
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Bad Network')
+                        }
+                        return response.json()
+                    })
+                    .then(data => {
+                        loadDataList()
+                    })
+                    .catch(error => {
+                        console.error('Fetch error: ', error)
+                    })
+                
+                document.getElementById('FirstName').value = ''
+                document.getElementById('LastName').value = ''
+                document.getElementById('Email').value = ''
+                
+                return false
+            }
+
+            function deleteDataList(event, id) {
+                event.stopPropagation()
+                fetch(`/api/data_list/${id}`, {
+                    method: 'DELETE',
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            if (response.status === 404) {
+                                console.error('Item not found on server.');
+                            } else {
+                                throw new Error('Bad Network')
+                            }
+                        }
+                        loadDataList()
+                    })
+                    .catch(error => {
+                        console.error('Fetch error: ', error)
+                    })
+                return false
+            }
+
+            function loadDataList() {
+                fetch(`/api/data_list`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Bad Network')
+                        }
+                        return response.json()
+                    })
+                    .then(data => {
+                        data_list = data
+                        renderDataList(data)
+                    })
+                    .catch(error => {
+                        console.error('Fetch error: ', error)
+                    })
+            }
+
+            function renderDataList(data_list) {
+              let html = `
+                <div class="flex flex-row items-center justify-between p-5 bg-gray-100 rounded-t-3xl px-5 text-lg text-left text-lime-900 font-bold gap-10">
+                    <span class="">
+                        #
+                    </span>
+                    <span class="">
+                        FULL NAME
+                    </span>
+                    <span class="">
+                        EMAIL
+                    </span>
+                    <span class="block rounded-3xl invisible"></span>
+                    <span class="">
+                        ACTIONS
+                    </span>
+                    <span class="block rounded-3xl invisible"></span>
+
+                  </div>
+            `
+              html += '<ul class="space-y-3">';
+              for (let i = 0; i < data_list.length; i++) {
+                  const t = data_list[i];
+                  
+                  html += `
+                      <li class="flex flex-col sm:flex-row items-center justify-between p-5 bg-blue-50 rounded-3xl px-10 text-lg text-left text-lime-900 transition ease-out gap-10">
+                          <span class="">
+                            ${i+1}  
+                          </span>
+                          <span class="">
+                              ${t.name}
+                          </span>
+                          <span class="">
+                              ${t.email}
+                          </span>
+                          <div class="flex flex-col sm:flex-row gap-2 text-white">
+                            <span class="cursor-pointer block rounded-3xl bg-blue-500 p-3 px-6 transition ease-out hover:bg-blue-200 hover:scale-125 hover:font-bold">
+                                Edit
+                            </span>
+                            <span class="cursor-pointer block rounded-3xl bg-red-500 p-3 px-6 transition ease-out hover:bg-red-200 hover:scale-125 hover:font-bold"
+                                onclick="deleteDataList(event, ${t.id})">
+                                Delete
+                            </span>
+                          </div>
+                      </li>
+                  `;
+              }
+              html += '</ul>';
+
+              document.getElementById('datalist').innerHTML = html;
+            }
+
+            document.addEventListener('DOMContentLoaded', loadDataList);
+    </script>
+  </head>
+
+  <body class="flex min-h-screen bg-blue-100">
+    <div class="flex w-full flex-col items-center text-center mt-5 text-lime-900 lg:px-10">
+        <h1 class="text-[min(12vw,3rem)] font-bold"><%= title%></h1>
+        <ul class="flex flex-row rounded-3xl bg-blue-500 text-white p-3 px-6 gap-5">
+            <li class="transition ease-out cursor-pointer hover:scale-125 hover:text-red-500 hover:font-bold">Home</li>
+            <li class="transition ease-out cursor-pointer hover:scale-125 hover:text-red-500 hover:font-bold"> About </li>
+            <li class="transition ease-out cursor-pointer hover:scale-125 hover:text-red-500 hover:font-bold">Services</li>
+            <li class="transition ease-out cursor-pointer hover:scale-125 hover:text-red-500 hover:font-bold">Contact</li>
+        </ul>
+        <div class="flex flex-col sm:flex-row items-center sm:items-start mt-5 gap-2">
+          <div class="flex flex-col items-start gap-2 bg-white rounded-3xl p-5">
+            <h2 class="text-[min(8vw,2rem)] font-bold">
+              Registration Form
+            </h2>
+            <p class="font-bold">First Name</p>
+            <input name="FirstName" id="FirstName" type="text" class="px-5 p-1 sm:px-20 rounded-3xl bg-blue-50" />
+            <p class="font-bold">Last Name</p>
+            <input name="LastName" id="LastName" type="text" class="px-5 p-1 sm:px-20 rounded-3xl bg-blue-50" />
+            <p class="font-bold">Email</p>
+            <input name="Email" id="Email" type="text" class="px-5 p-1 sm:px-20 rounded-3xl bg-blue-50" />
+            <div class="flex flex-col sm:flex-row gap-5 text-white">
+              <button onclick="return editList()" type="submit" class="cursor-pointer block rounded-3xl bg-lime-500 p-3 px-6 transition ease-out hover:bg-lime-200 hover:scale-125 hover:font-bold">
+                  Update
+              </button>
+              <button onclick="return addList()" type="submit" class="cursor-pointer block rounded-3xl bg-blue-500 p-3 px-6 transition ease-out hover:bg-blue-200 hover:scale-125 hover:font-bold">
+                  Register
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-col items-start gap-2 bg-white rounded-3xl p-5">
+            <h2 class="text-[min(8vw,2rem)] font-bold">
+              Current List
+            </h2>
+            <div id="datalist"></div>
+          </div>
+        </div>
+    </div>
+  </body>
+</html>
